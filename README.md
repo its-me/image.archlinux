@@ -40,6 +40,14 @@ Extends the Python image with [uv](https://github.com/astral-sh/uv), installed v
 docker pull ghcr.io/its-me/archlinux:uv
 ```
 
+### ruff (`ruff`)
+
+Extends the Python image with [ruff](https://github.com/astral-sh/ruff), installed via paru from the `extra` repo.
+
+```
+docker pull ghcr.io/its-me/archlinux:ruff
+```
+
 ## Tags
 
 | Tag | Description |
@@ -52,6 +60,8 @@ docker pull ghcr.io/its-me/archlinux:uv
 | `python-YYMMDD` | Date-stamped Python image |
 | `uv` | Latest uv image |
 | `uv-YYMMDD` | Date-stamped uv image |
+| `ruff` | Latest ruff image |
+| `ruff-YYMMDD` | Date-stamped ruff image |
 
 ## Registries
 
