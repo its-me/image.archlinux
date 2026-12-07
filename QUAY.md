@@ -20,7 +20,7 @@ docker pull quay.io/itsme/archlinux:latest
 
 **Base:** the base image
 
-Adds AUR build tools (`base-devel`, `github-cli`, `jq`, `namcap`, `openssh`, `pacman-contrib`, `rsync`) and a passwordless `builder` user for running `makepkg` and `paru`.
+Adds AUR build tools (`base-devel`, `github-cli`, `jq`, `namcap`, `openssh`, `pacman-contrib`, `rsync`) for building AUR packages with `makepkg` and `paru`.
 
 ```
 docker pull quay.io/itsme/archlinux:builder
