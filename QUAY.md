@@ -10,7 +10,7 @@ Source: [github.com/its-me/image.archlinux](https://github.com/its-me/image.arch
 
 **Base:** `archlinux/archlinux`
 
-Minimal Arch Linux image with paru. Intended as a foundation for other images.
+Minimal Arch Linux image with paru, installed prebuilt from the [`aur-packages`](https://github.com/its-me/arch-linux-repository) repository, which stays configured in `/etc/pacman.conf`. Intended as a foundation for other images.
 
 ```
 docker pull quay.io/itsme/archlinux:latest

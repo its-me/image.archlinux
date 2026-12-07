@@ -9,7 +9,7 @@ Arch Linux container images built on the [official `archlinux/archlinux` image](
 **Dockerfile:** [`Dockerfile`](Dockerfile)\
 **Base:** `archlinux/archlinux`
 
-Minimal Arch Linux image with paru. Intended as a foundation for other images.
+Minimal Arch Linux image with paru, installed prebuilt from the [`aur-packages`](https://github.com/its-me/arch-linux-repository) repository, which stays configured in `/etc/pacman.conf`. Intended as a foundation for other images.
 
 ```
 docker pull ghcr.io/its-me/archlinux:latest

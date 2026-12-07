@@ -1,22 +1,12 @@
-FROM archlinux/archlinux:latest AS builder
-
-RUN pacman -Syu --noconfirm && \
-    pacman -S --noconfirm base-devel git
-
-RUN useradd -m builder && \
-    echo 'builder ALL=(ALL) NOPASSWD: ALL' >> /etc/sudoers && \
-    sed -i '/^OPTIONS/s/ debug/ !debug/' /etc/makepkg.conf && \
-    su - builder -c 'git clone https://aur.archlinux.org/paru.git && cd paru && makepkg --syncdeps --noconfirm'
-
-
 FROM archlinux/archlinux:latest
 
-RUN pacman -Syu --noconfirm && \
-    pacman -S --noconfirm sudo && \
-    pacman -Scc --noconfirm
-
-RUN --mount=type=bind,from=builder,source=/home/builder/paru,target=/tmp/paru \
-    pacman -U /tmp/paru/*.pkg.tar.zst --noconfirm && \
+# paru comes prebuilt from its-me/arch-linux-repository instead of being built
+# from the AUR. The repository stays configured (after the official ones, so
+# they win on any name clash), which lets "pacman -Syu" / "paru -Syu" keep paru
+# up to date. Its packages are unsigned, hence "SigLevel = Optional TrustAll".
+RUN printf '\n[aur-packages]\nSigLevel = Optional TrustAll\nServer = https://github.com/its-me/arch-linux-repository/releases/download/latest\n' >> /etc/pacman.conf && \
+    pacman -Syu --noconfirm && \
+    pacman -S --noconfirm sudo paru && \
     yes | paru -Scc
 
 # Placed last so it doesn't invalidate the cache for the RUN layers above when
