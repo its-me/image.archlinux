@@ -1,12 +1,13 @@
-# archlinux
+# Arch Linux container images
 
-Arch Linux container images with [paru](https://github.com/Morganamilo/paru) AUR helper pre-installed, built and published daily.
-
-Each image carries an `org.opencontainers.image.version` label set to a hash of its installed package list (visible via `docker inspect`) — Arch is rolling-release, so there's no upstream version number to tie a tag to.
+Arch Linux container images built on the [official `archlinux/archlinux` image](https://hub.docker.com/r/archlinux/archlinux), with the [paru](https://github.com/Morganamilo/paru) AUR helper pre-installed. Comes as a base image plus builder, Python, uv and ruff images on top of it, rebuilt daily.
 
 ## Images
 
-### Base (`latest`)
+### Base
+
+**Dockerfile:** [`Dockerfile`](Dockerfile)\
+**Base:** `archlinux/archlinux`
 
 Minimal Arch Linux image with paru. Intended as a foundation for other images.
 
@@ -14,35 +15,45 @@ Minimal Arch Linux image with paru. Intended as a foundation for other images.
 docker pull ghcr.io/its-me/archlinux:latest
 ```
 
-### Builder (`builder`)
+### Builder
 
-Extends the base image with AUR build tools and a passwordless `builder` user for running `makepkg` and `paru`.
+**Dockerfile:** [`Dockerfile.builder`](Dockerfile.builder)\
+**Base:** the base image
+
+Adds AUR build tools (`base-devel`, `github-cli`, `jq`, `namcap`, `openssh`, `pacman-contrib`, `rsync`) and a passwordless `builder` user for running `makepkg` and `paru`.
 
 ```
 docker pull ghcr.io/its-me/archlinux:builder
 ```
 
-Includes: `base-devel`, `github-cli`, `jq`, `namcap`, `openssh`, `pacman-contrib`, `rsync`
+### Python
 
-### Python (`python`)
+**Dockerfile:** [`Dockerfile.python`](Dockerfile.python)\
+**Base:** the base image
 
-Extends the base image with `python` and `python-pip`.
+Adds `python` and `python-pip`.
 
 ```
 docker pull ghcr.io/its-me/archlinux:python
 ```
 
-### uv (`uv`)
+### uv
 
-Extends the Python image with [uv](https://github.com/astral-sh/uv), installed via paru from the `extra` repo.
+**Dockerfile:** [`Dockerfile.uv`](Dockerfile.uv)\
+**Base:** the Python image
+
+Adds [uv](https://github.com/astral-sh/uv), installed via paru from the `extra` repo.
 
 ```
 docker pull ghcr.io/its-me/archlinux:uv
 ```
 
-### ruff (`ruff`)
+### ruff
 
-Extends the Python image with [ruff](https://github.com/astral-sh/ruff), installed via paru from the `extra` repo.
+**Dockerfile:** [`Dockerfile.ruff`](Dockerfile.ruff)\
+**Base:** the Python image
+
+Adds [ruff](https://github.com/astral-sh/ruff), installed via paru from the `extra` repo.
 
 ```
 docker pull ghcr.io/its-me/archlinux:ruff
@@ -52,24 +63,34 @@ docker pull ghcr.io/its-me/archlinux:ruff
 
 | Tag | Description |
 |-----|-------------|
-| `latest` | Latest base image |
+| `latest` | Base image |
 | `YYMMDD` | Date-stamped base image |
-| `builder` | Latest builder image |
+| `builder` | Builder image |
 | `builder-YYMMDD` | Date-stamped builder image |
-| `python` | Latest Python image |
+| `python` | Python image |
 | `python-YYMMDD` | Date-stamped Python image |
-| `uv` | Latest uv image |
+| `uv` | uv image |
 | `uv-YYMMDD` | Date-stamped uv image |
-| `ruff` | Latest ruff image |
+| `ruff` | ruff image |
 | `ruff-YYMMDD` | Date-stamped ruff image |
+
+## Platforms
+
+`linux/amd64`
 
 ## Registries
 
 | Registry | Image |
 |----------|-------|
-| Docker Hub | `1tsme/archlinux` |
-| Quay | `quay.io/1tsme/archlinux` |
-| GHCR | `ghcr.io/its-me/archlinux` |
+| GitHub Container Registry | [`ghcr.io/its-me/archlinux`](https://ghcr.io/its-me/archlinux) |
+| Docker Hub | [`1tsme/archlinux`](https://hub.docker.com/r/1tsme/archlinux) |
+| Quay.io | [`quay.io/itsme/archlinux`](https://quay.io/repository/itsme/archlinux) |
+
+## How it's built
+
+- `daily-images.yaml` rebuilds and republishes every image daily at 09:30 UTC; `build-images.yaml` does the same on pushes to `main` and on manual dispatch
+- Each image is built and pushed to GHCR, then copied to Docker Hub and Quay.io
+- Arch is rolling-release, so there is no upstream version to tag; each image instead carries an `org.opencontainers.image.version` label set to a hash of its installed package list (visible via `docker inspect`)
 
 ## License
 
