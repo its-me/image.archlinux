@@ -101,7 +101,7 @@ docker pull ghcr.io/its-me/archlinux:uv
 
 ## How it's built
 
-- `daily-images.yaml` rebuilds and republishes every image daily at 09:30 UTC; `build-images.yaml` does the same on pushes to `main` and on manual dispatch
+- `daily-images.yaml` rebuilds and republishes every image daily at 09:30 UTC; `build-images.yaml` does the same on manual dispatch
 - Each image is built and pushed to GHCR, then copied to Docker Hub and Quay.io
 - Arch is rolling-release, so there is no upstream version to tag; each image instead carries an `org.opencontainers.image.version` label set to a hash of its installed package list (visible via `docker inspect`)
 
