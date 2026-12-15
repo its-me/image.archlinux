@@ -21,36 +21,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Log in to GHCR
-        uses: docker/login-action@v4
+      - name: Build image
+        uses: its-me/action.image.build@v0
         with:
+          image: arch-linux
+          load: true
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build image
-        id: build
-        continue-on-error: true
-        uses: docker/build-push-action@v7
-        with: &build-base-build
-          context: .
-          load: true
-          tags: arch-linux
-
-      # A transient registry error (e.g. a GHCR auth timeout while resolving
-      # the base image) fails a build; retry it once after a short pause.
-      - name: Wait before retrying build image
-        if: steps.build.outcome == 'failure'
-        run: sleep 30
-
-      - name: Build image (retry)
-        id: build-retry
-        if: steps.build.outcome == 'failure'
-        uses: docker/build-push-action@v7
-        with: *build-base-build
 
       # The image's own installed-package list is the only meaningful
       # "version" for a rolling-release distro, so it has to be resolved from
@@ -69,28 +47,13 @@ jobs:
           echo "list=latest $date_tag" >> "$GITHUB_OUTPUT"
 
       - name: Build and push
-        id: build-push
-        continue-on-error: true
-        uses: docker/build-push-action@v7
-        with: &build-base-build-push
-          context: .
-          push: true
+        uses: its-me/action.image.build@v0
+        with:
+          image: ghcr.io/its-me/${{ env.REPOSITORY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+          tags: latest ${{ steps.tags.outputs.date }}
           build-args: VERSION=${{ steps.version.outputs.value }}
-          tags: |
-            ghcr.io/its-me/${{ env.REPOSITORY }}:latest
-            ghcr.io/its-me/${{ env.REPOSITORY }}:${{ steps.tags.outputs.date }}
-
-      # A transient registry error (e.g. a GHCR auth timeout while resolving
-      # the base image) fails a build; retry it once after a short pause.
-      - name: Wait before retrying build and push
-        if: steps.build-push.outcome == 'failure'
-        run: sleep 30
-
-      - name: Build and push (retry)
-        id: build-push-retry
-        if: steps.build-push.outcome == 'failure'
-        uses: docker/build-push-action@v7
-        with: *build-base-build-push
 
   push-base-hub:
     name: "Docker Hub: Publish base"
@@ -145,37 +108,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Log in to GHCR
-        uses: docker/login-action@v4
+      - name: Build image
+        uses: its-me/action.image.build@v0
         with:
+          image: arch-linux-builder
+          load: true
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build image
-        id: build
-        continue-on-error: true
-        uses: docker/build-push-action@v7
-        with: &build-builder-build
-          context: .
           file: Dockerfile.builder
-          load: true
-          tags: arch-linux-builder
-
-      # A transient registry error (e.g. a GHCR auth timeout while resolving
-      # the base image) fails a build; retry it once after a short pause.
-      - name: Wait before retrying build image
-        if: steps.build.outcome == 'failure'
-        run: sleep 30
-
-      - name: Build image (retry)
-        id: build-retry
-        if: steps.build.outcome == 'failure'
-        uses: docker/build-push-action@v7
-        with: *build-builder-build
 
       - name: Resolve version
         id: version
@@ -191,29 +132,14 @@ jobs:
           echo "list=builder builder-$date_tag" >> "$GITHUB_OUTPUT"
 
       - name: Build and push
-        id: build-push
-        continue-on-error: true
-        uses: docker/build-push-action@v7
-        with: &build-builder-build-push
-          context: .
+        uses: its-me/action.image.build@v0
+        with:
+          image: ghcr.io/its-me/${{ env.REPOSITORY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+          tags: builder builder-${{ steps.tags.outputs.date }}
           file: Dockerfile.builder
-          push: true
           build-args: VERSION=${{ steps.version.outputs.value }}
-          tags: |
-            ghcr.io/its-me/${{ env.REPOSITORY }}:builder
-            ghcr.io/its-me/${{ env.REPOSITORY }}:builder-${{ steps.tags.outputs.date }}
-
-      # A transient registry error (e.g. a GHCR auth timeout while resolving
-      # the base image) fails a build; retry it once after a short pause.
-      - name: Wait before retrying build and push
-        if: steps.build-push.outcome == 'failure'
-        run: sleep 30
-
-      - name: Build and push (retry)
-        id: build-push-retry
-        if: steps.build-push.outcome == 'failure'
-        uses: docker/build-push-action@v7
-        with: *build-builder-build-push
 
   push-builder-hub:
     name: "Docker Hub: Publish builder"
@@ -268,37 +194,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Log in to GHCR
-        uses: docker/login-action@v4
+      - name: Build image
+        uses: its-me/action.image.build@v0
         with:
+          image: arch-linux-python
+          load: true
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build image
-        id: build
-        continue-on-error: true
-        uses: docker/build-push-action@v7
-        with: &build-python-build
-          context: .
           file: Dockerfile.python
-          load: true
-          tags: arch-linux-python
-
-      # A transient registry error (e.g. a GHCR auth timeout while resolving
-      # the base image) fails a build; retry it once after a short pause.
-      - name: Wait before retrying build image
-        if: steps.build.outcome == 'failure'
-        run: sleep 30
-
-      - name: Build image (retry)
-        id: build-retry
-        if: steps.build.outcome == 'failure'
-        uses: docker/build-push-action@v7
-        with: *build-python-build
 
       - name: Resolve version
         id: version
@@ -314,29 +218,14 @@ jobs:
           echo "list=python python-$date_tag" >> "$GITHUB_OUTPUT"
 
       - name: Build and push
-        id: build-push
-        continue-on-error: true
-        uses: docker/build-push-action@v7
-        with: &build-python-build-push
-          context: .
+        uses: its-me/action.image.build@v0
+        with:
+          image: ghcr.io/its-me/${{ env.REPOSITORY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+          tags: python python-${{ steps.tags.outputs.date }}
           file: Dockerfile.python
-          push: true
           build-args: VERSION=${{ steps.version.outputs.value }}
-          tags: |
-            ghcr.io/its-me/${{ env.REPOSITORY }}:python
-            ghcr.io/its-me/${{ env.REPOSITORY }}:python-${{ steps.tags.outputs.date }}
-
-      # A transient registry error (e.g. a GHCR auth timeout while resolving
-      # the base image) fails a build; retry it once after a short pause.
-      - name: Wait before retrying build and push
-        if: steps.build-push.outcome == 'failure'
-        run: sleep 30
-
-      - name: Build and push (retry)
-        id: build-push-retry
-        if: steps.build-push.outcome == 'failure'
-        uses: docker/build-push-action@v7
-        with: *build-python-build-push
 
   push-python-hub:
     name: "Docker Hub: Publish python"
@@ -391,37 +280,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Log in to GHCR
-        uses: docker/login-action@v4
+      - name: Build image
+        uses: its-me/action.image.build@v0
         with:
+          image: arch-linux-uv
+          load: true
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build image
-        id: build
-        continue-on-error: true
-        uses: docker/build-push-action@v7
-        with: &build-uv-build
-          context: .
           file: Dockerfile.uv
-          load: true
-          tags: arch-linux-uv
-
-      # A transient registry error (e.g. a GHCR auth timeout while resolving
-      # the base image) fails a build; retry it once after a short pause.
-      - name: Wait before retrying build image
-        if: steps.build.outcome == 'failure'
-        run: sleep 30
-
-      - name: Build image (retry)
-        id: build-retry
-        if: steps.build.outcome == 'failure'
-        uses: docker/build-push-action@v7
-        with: *build-uv-build
 
       - name: Resolve version
         id: version
@@ -437,29 +304,14 @@ jobs:
           echo "list=uv uv-$date_tag" >> "$GITHUB_OUTPUT"
 
       - name: Build and push
-        id: build-push
-        continue-on-error: true
-        uses: docker/build-push-action@v7
-        with: &build-uv-build-push
-          context: .
+        uses: its-me/action.image.build@v0
+        with:
+          image: ghcr.io/its-me/${{ env.REPOSITORY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+          tags: uv uv-${{ steps.tags.outputs.date }}
           file: Dockerfile.uv
-          push: true
           build-args: VERSION=${{ steps.version.outputs.value }}
-          tags: |
-            ghcr.io/its-me/${{ env.REPOSITORY }}:uv
-            ghcr.io/its-me/${{ env.REPOSITORY }}:uv-${{ steps.tags.outputs.date }}
-
-      # A transient registry error (e.g. a GHCR auth timeout while resolving
-      # the base image) fails a build; retry it once after a short pause.
-      - name: Wait before retrying build and push
-        if: steps.build-push.outcome == 'failure'
-        run: sleep 30
-
-      - name: Build and push (retry)
-        id: build-push-retry
-        if: steps.build-push.outcome == 'failure'
-        uses: docker/build-push-action@v7
-        with: *build-uv-build-push
 
   push-uv-hub:
     name: "Docker Hub: Publish uv"
@@ -514,37 +366,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Log in to GHCR
-        uses: docker/login-action@v4
+      - name: Build image
+        uses: its-me/action.image.build@v0
         with:
+          image: arch-linux-ruff
+          load: true
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build image
-        id: build
-        continue-on-error: true
-        uses: docker/build-push-action@v7
-        with: &build-ruff-build
-          context: .
           file: Dockerfile.ruff
-          load: true
-          tags: arch-linux-ruff
-
-      # A transient registry error (e.g. a GHCR auth timeout while resolving
-      # the base image) fails a build; retry it once after a short pause.
-      - name: Wait before retrying build image
-        if: steps.build.outcome == 'failure'
-        run: sleep 30
-
-      - name: Build image (retry)
-        id: build-retry
-        if: steps.build.outcome == 'failure'
-        uses: docker/build-push-action@v7
-        with: *build-ruff-build
 
       - name: Resolve version
         id: version
@@ -560,29 +390,14 @@ jobs:
           echo "list=ruff ruff-$date_tag" >> "$GITHUB_OUTPUT"
 
       - name: Build and push
-        id: build-push
-        continue-on-error: true
-        uses: docker/build-push-action@v7
-        with: &build-ruff-build-push
-          context: .
+        uses: its-me/action.image.build@v0
+        with:
+          image: ghcr.io/its-me/${{ env.REPOSITORY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+          tags: ruff ruff-${{ steps.tags.outputs.date }}
           file: Dockerfile.ruff
-          push: true
           build-args: VERSION=${{ steps.version.outputs.value }}
-          tags: |
-            ghcr.io/its-me/${{ env.REPOSITORY }}:ruff
-            ghcr.io/its-me/${{ env.REPOSITORY }}:ruff-${{ steps.tags.outputs.date }}
-
-      # A transient registry error (e.g. a GHCR auth timeout while resolving
-      # the base image) fails a build; retry it once after a short pause.
-      - name: Wait before retrying build and push
-        if: steps.build-push.outcome == 'failure'
-        run: sleep 30
-
-      - name: Build and push (retry)
-        id: build-push-retry
-        if: steps.build-push.outcome == 'failure'
-        uses: docker/build-push-action@v7
-        with: *build-ruff-build-push
 
   push-ruff-hub:
     name: "Docker Hub: Publish ruff"
@@ -637,37 +452,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Log in to GHCR
-        uses: docker/login-action@v4
+      - name: Build image
+        uses: its-me/action.image.build@v0
         with:
+          image: arch-linux-ansible
+          load: true
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build image
-        id: build
-        continue-on-error: true
-        uses: docker/build-push-action@v7
-        with: &build-ansible-build
-          context: .
           file: Dockerfile.ansible
-          load: true
-          tags: arch-linux-ansible
-
-      # A transient registry error (e.g. a GHCR auth timeout while resolving
-      # the base image) fails a build; retry it once after a short pause.
-      - name: Wait before retrying build image
-        if: steps.build.outcome == 'failure'
-        run: sleep 30
-
-      - name: Build image (retry)
-        id: build-retry
-        if: steps.build.outcome == 'failure'
-        uses: docker/build-push-action@v7
-        with: *build-ansible-build
 
       - name: Resolve version
         id: version
@@ -683,29 +476,14 @@ jobs:
           echo "list=ansible ansible-$date_tag" >> "$GITHUB_OUTPUT"
 
       - name: Build and push
-        id: build-push
-        continue-on-error: true
-        uses: docker/build-push-action@v7
-        with: &build-ansible-build-push
-          context: .
+        uses: its-me/action.image.build@v0
+        with:
+          image: ghcr.io/its-me/${{ env.REPOSITORY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+          tags: ansible ansible-${{ steps.tags.outputs.date }}
           file: Dockerfile.ansible
-          push: true
           build-args: VERSION=${{ steps.version.outputs.value }}
-          tags: |
-            ghcr.io/its-me/${{ env.REPOSITORY }}:ansible
-            ghcr.io/its-me/${{ env.REPOSITORY }}:ansible-${{ steps.tags.outputs.date }}
-
-      # A transient registry error (e.g. a GHCR auth timeout while resolving
-      # the base image) fails a build; retry it once after a short pause.
-      - name: Wait before retrying build and push
-        if: steps.build-push.outcome == 'failure'
-        run: sleep 30
-
-      - name: Build and push (retry)
-        id: build-push-retry
-        if: steps.build-push.outcome == 'failure'
-        uses: docker/build-push-action@v7
-        with: *build-ansible-build-push
 
   push-ansible-hub:
     name: "Docker Hub: Publish ansible"
